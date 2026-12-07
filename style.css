@@ -28,6 +28,7 @@
     --accent-glow: rgba(59, 130, 246, 0.25);
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
     --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --statusbar-bg: #0d1424;
 }
 [data-theme="light"] {
     --bg: #f0f4f9;
@@ -44,6 +45,9 @@
     --accent-glow: rgba(37, 99, 235, 0.2);
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.07);
     --shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    /* Su iPhone (app sulla home) il testo della barra di stato è sempre bianco:
+       la striscia resta scura anche col tema chiaro per mantenerlo leggibile */
+    --statusbar-bg: #0f172a;
 }
 
 /* ═══════════════════════════════════════════════
@@ -1586,4 +1590,48 @@ main {
     .header-actions .btn-header span {
         display: inline !important;
     }
+}
+
+/* ═══════════════════════════════════════════════
+               APP INSTALLATA (iPhone) — SAFE AREA
+            ═══════════════════════════════════════════════ */
+/* Con viewport-fit=cover e barra di stato "black-translucent" la pagina
+   occupa tutto lo schermo: env(safe-area-inset-*) vale 0 nel browser normale
+   e restituisce gli ingombri di notch/Dynamic Island/barra home nell'app. */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--statusbar-bg);
+    z-index: 10000;
+    pointer-events: none;
+}
+.app-header {
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    padding-left: calc(28px + env(safe-area-inset-left, 0px));
+    padding-right: calc(28px + env(safe-area-inset-right, 0px));
+}
+main {
+    padding-left: calc(24px + env(safe-area-inset-left, 0px));
+    padding-right: calc(24px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 768px) {
+    main {
+        padding-left: calc(12px + env(safe-area-inset-left, 0px));
+        padding-right: calc(12px + env(safe-area-inset-right, 0px));
+        padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+}
+.modal-overlay,
+.auth-overlay {
+    padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+.toast {
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    right: calc(28px + env(safe-area-inset-right, 0px));
 }
