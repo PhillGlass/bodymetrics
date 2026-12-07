@@ -999,6 +999,17 @@ main {
     .form-group input,
     .form-group select {
         font-size: 16px;
+        height: 42px;
+    }
+    /* iOS disegna il campo data con uno stile nativo più basso e centrato:
+       lo si riporta allo stesso aspetto degli altri campi */
+    .form-group input[type="date"] {
+        -webkit-appearance: none;
+        appearance: none;
+        display: block;
+    }
+    .form-group input[type="date"]::-webkit-date-and-time-value {
+        text-align: left;
     }
 }
 
