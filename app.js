@@ -761,18 +761,22 @@ function getIdealRanges(age, sex) {
 // range ideale: tutti i valori dentro il range hanno punteggio ≥ questa soglia.
 const SCORE_RANGE_EDGE = 70;
 
-function scoreMetric(val, idealMin, idealMax, worstLow, worstHigh) {
+// Convenzione grafica (non una scala della letteratura) — fonti.md § Punteggio radar:
+//  - dentro il range: 100 al centro, SCORE_RANGE_EDGE ai bordi;
+//  - fuori dal range: da SCORE_RANGE_EDGE a 0 in modo lineare, con lo 0 a una
+//    "larghezza di range" oltre il bordo (stessa regola per tutte le metriche);
+//  - side "low": penalizza solo i valori bassi (muscolo, FFMI): dal centro del
+//    range in su il punteggio resta 100, anche sopra il range.
+function scoreMetric(val, idealMin, idealMax, side = "both") {
+  const mid = (idealMin + idealMax) / 2,
+    half = (idealMax - idealMin) / 2,
+    width = idealMax - idealMin;
+  if (side === "low" && val >= mid) return 100;
   if (val >= idealMin && val <= idealMax) {
-    const mid = (idealMin + idealMax) / 2,
-      half = (idealMax - idealMin) / 2;
     return Math.round(100 - (Math.abs(val - mid) / half) * (100 - SCORE_RANGE_EDGE));
   }
-  if (val < idealMin) {
-    const r = Math.max(idealMin - worstLow, 0.01);
-    return Math.max(0, Math.round((SCORE_RANGE_EDGE * (val - worstLow)) / r));
-  }
-  const r = Math.max(worstHigh - idealMax, 0.01);
-  return Math.max(0, Math.round(SCORE_RANGE_EDGE * (1 - (val - idealMax) / r)));
+  const dist = val < idealMin ? idealMin - val : val - idealMax;
+  return Math.max(0, Math.round(SCORE_RANGE_EDGE * (1 - dist / width)));
 }
 function renderRadarChart() {
   const s = sorted(),
@@ -797,39 +801,13 @@ function renderRadarChart() {
     ffmi = calcFFMI(latest.weight, p.height, latest.fat);
   const ranges = getIdealRanges(age, p.sex);
   const metrics = [
-    { key: "BMI", val: bmi, unit: "", dp: 1, r: ranges.bmi, lo: 12, hi: 40 },
-    {
-      key: "Grasso",
-      val: latest.fat,
-      unit: "%",
-      dp: 1,
-      r: ranges.fat,
-      lo: 2,
-      hi: 55,
-    },
-    {
-      key: "Muscolo",
-      val: latest.muscle,
-      unit: "%",
-      dp: 1,
-      r: ranges.muscle,
-      lo: 15,
-      hi: 65,
-    },
-    {
-      key: "Acqua",
-      val: latest.water,
-      unit: "%",
-      dp: 1,
-      r: ranges.water,
-      lo: 25,
-      hi: 80,
-    },
-    { key: "FFMI", val: ffmi, unit: "", dp: 1, r: ranges.ffmi, lo: 10, hi: 30 },
+    { key: "BMI", val: bmi, unit: "", dp: 1, r: ranges.bmi, side: "both" },
+    { key: "Grasso", val: latest.fat, unit: "%", dp: 1, r: ranges.fat, side: "both" },
+    { key: "Muscolo", val: latest.muscle, unit: "%", dp: 1, r: ranges.muscle, side: "low" },
+    { key: "Acqua", val: latest.water, unit: "%", dp: 1, r: ranges.water, side: "both" },
+    { key: "FFMI", val: ffmi, unit: "", dp: 1, r: ranges.ffmi, side: "low" },
   ];
-  const scores = metrics.map((m) =>
-    scoreMetric(m.val, m.r.min, m.r.max, m.lo, m.hi),
-  );
+  const scores = metrics.map((m) => scoreMetric(m.val, m.r.min, m.r.max, m.side));
   el("radar-metrics").innerHTML = metrics
     .map((m, i) => {
       const sc = scores[i],
