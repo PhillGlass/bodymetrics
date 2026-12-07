@@ -718,7 +718,26 @@ function renderBodyCompChart() {
 }
 
 /* ─── CHART: RADAR ───────────────────────────── */
-// Range ideali per età/sesso (grasso, muscolo, acqua, FFMI) — fonti.md § Range ideali per età e sesso
+// Muscolo scheletrico % in funzione dell'età: regressione lineare di Janssen
+// et al. 2000 (Fig. 2B), centro = intercetta + pendenza × età, range ± SEE.
+// Età limitata all'intervallo del campione (18–88 anni)
+// — fonti.md § Massa muscolare scheletrica %
+const MUSCLE_REGRESSION = {
+  M: { intercept: 46.0, slope: -0.188, see: 4.4 },
+  F: { intercept: 34.2, slope: -0.084, see: 5.4 },
+};
+const MUSCLE_AGE_MIN = 18,
+  MUSCLE_AGE_MAX = 88;
+
+function calcMuscleRange(age, sex) {
+  const r = MUSCLE_REGRESSION[sex] ?? MUSCLE_REGRESSION.F;
+  const a = Math.min(MUSCLE_AGE_MAX, Math.max(MUSCLE_AGE_MIN, age));
+  const center = r.intercept + r.slope * a;
+  const round1 = (v) => Math.round(v * 10) / 10;
+  return { min: round1(center - r.see), max: round1(center + r.see) };
+}
+
+// Range di riferimento per età/sesso (grasso, muscolo, acqua, BMI, FFMI) — fonti.md
 function getIdealRanges(age, sex) {
   const M = sex === "M";
   const fat = M
@@ -732,29 +751,7 @@ function getIdealRanges(age, sex) {
       : age < 60
         ? { min: 23, max: 34 }
         : { min: 24, max: 36 };
-  const muscle = M
-    ? age < 30
-      ? { min: 37.9, max: 46.7 }
-      : age < 40
-        ? { min: 34.1, max: 44.1 }
-        : age < 50
-          ? { min: 33.1, max: 41.1 }
-          : age < 60
-            ? { min: 31.7, max: 38.5 }
-            : age < 70
-              ? { min: 29.9, max: 37.7 }
-              : { min: 28.7, max: 43.3 }
-    : age < 30
-      ? { min: 28.4, max: 39.8 }
-      : age < 40
-        ? { min: 25.0, max: 36.2 }
-        : age < 50
-          ? { min: 24.2, max: 34.2 }
-          : age < 60
-            ? { min: 24.7, max: 33.5 }
-            : age < 70
-              ? { min: 22.7, max: 31.9 }
-              : { min: 25.5, max: 34.9 };
+  const muscle = calcMuscleRange(age, sex);
   const water = M ? { min: 55, max: 65 } : { min: 45, max: 55 };
   const bmi = { min: 18.5, max: 24.9 };
   const ffmi = M ? { min: 17, max: 20 } : { min: 15, max: 17 };
