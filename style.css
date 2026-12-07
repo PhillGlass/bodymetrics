@@ -993,6 +993,14 @@ main {
 .form-group input::placeholder {
     color: var(--txt3);
 }
+/* Su touch (iPhone) Safari ingrandisce la pagina sui campi con testo < 16px:
+   a 16px lo zoom automatico non scatta e il pizzico con due dita resta attivo */
+@media (hover: none) and (pointer: coarse) {
+    .form-group input,
+    .form-group select {
+        font-size: 16px;
+    }
+}
 
 .btn-add {
     width: 100%;

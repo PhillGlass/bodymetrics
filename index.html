@@ -143,11 +143,11 @@
                         <div class="form-grid-2">
                             <div class="form-group">
                                 <label for="birth-year"><i class="fas fa-cake-candles"></i> Anno di nascita</label>
-                                <input type="number" id="birth-year" min="1920" max="2010" placeholder="es. 1985" />
+                                <input type="number" inputmode="numeric" id="birth-year" min="1920" max="2010" placeholder="es. 1985" />
                             </div>
                             <div class="form-group">
                                 <label for="height"><i class="fas fa-ruler-vertical"></i> Altezza (cm)</label>
-                                <input type="number" id="height" min="100" max="250" placeholder="es. 175" />
+                                <input type="number" inputmode="numeric" id="height" min="100" max="250" placeholder="es. 175" />
                             </div>
                             <div class="form-group">
                                 <label for="sex"><i class="fas fa-venus-mars"></i> Sesso biologico</label>
@@ -200,7 +200,7 @@
                     <div class="form-grid-2" style="margin-top:12px;margin-bottom:10px">
                         <div class="form-group">
                             <label><i class="fas fa-flag"></i> Peso obiettivo (kg)</label>
-                            <input type="number" id="goal-weight" step="0.1" min="30" max="300" placeholder="70.0" />
+                            <input type="number" inputmode="decimal" id="goal-weight" step="0.1" min="30" max="300" placeholder="70.0" />
                         </div>
                         <div class="form-group">
                             <label><i class="fas fa-gauge-high"></i> Ritmo</label>
@@ -249,6 +249,7 @@
                             <input
                                 type="number"
                                 id="entry-weight"
+                                inputmode="decimal"
                                 step="0.1"
                                 min="30"
                                 max="300"
@@ -266,6 +267,7 @@
                             <input
                                 type="number"
                                 id="entry-fat"
+                                inputmode="decimal"
                                 step="0.1"
                                 min="1"
                                 max="70"
@@ -281,6 +283,7 @@
                             <input
                                 type="number"
                                 id="entry-water"
+                                inputmode="decimal"
                                 step="0.1"
                                 min="1"
                                 max="80"
@@ -296,6 +299,7 @@
                             <input
                                 type="number"
                                 id="entry-muscle"
+                                inputmode="decimal"
                                 step="0.1"
                                 min="1"
                                 max="80"
