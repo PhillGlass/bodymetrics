@@ -29,6 +29,7 @@
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
     --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
     --statusbar-bg: #0d1424;
+    color-scheme: dark; /* controlli nativi (icona calendario, picker) in versione scura */
 }
 [data-theme="light"] {
     --bg: #f0f4f9;
@@ -48,6 +49,7 @@
     /* Su iPhone (app sulla home) il testo della barra di stato è sempre bianco:
        la striscia resta scura anche col tema chiaro per mantenerlo leggibile */
     --statusbar-bg: #0f172a;
+    color-scheme: light;
 }
 
 /* ═══════════════════════════════════════════════
@@ -978,6 +980,7 @@ main {
     transition: var(--transition);
     outline: none;
     width: 100%;
+    height: 38px; /* altezza fissa: il campo data nativo altrimenti risulta più alto */
 }
 .form-group select {
     font-family: var(--font-ui);
